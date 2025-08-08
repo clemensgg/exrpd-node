@@ -24,11 +24,12 @@ BUILDDIR ?= $(CURDIR)/build
 export GO111MODULE = on
 ROCKSDB_VERSION = "9.8.4"
 
-
 # process build tags
 
 build_tags = netgo
 ifeq ($(LEDGER_ENABLED),true)
+  CGO_ENABLED := 1
+  export CGO_ENABLED
   ifeq ($(OS),Windows_NT)
     GCCEXE = $(shell where gcc.exe 2> NUL)
     ifeq ($(GCCEXE),)
@@ -94,7 +95,7 @@ BUILD_FLAGS := -tags "$(build_tags)" -ldflags '$(ldflags)'
 ifeq (,$(findstring nostrip,$(COSMOS_BUILD_OPTIONS)))
   BUILD_FLAGS += -trimpath
 endif
- 
+
 #$(info $$BUILD_FLAGS is [$(BUILD_FLAGS)])
 
 all: install lint
@@ -110,7 +111,6 @@ build-rocksdb:
 	CGO_ENABLED=1 CGO_CFLAGS="-I/usr/include" \
 	CGO_LDFLAGS="-L/usr/lib -lrocksdb -lstdc++ -lm -lz -lbz2 -lsnappy -llz4 -lzstd -ldl" \
 	COSMOS_BUILD_OPTIONS=rocksdb $(MAKE) build
-
 
 ###############################################################################
 ###                                Linting                                  ###
